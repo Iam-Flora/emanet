@@ -1,12 +1,11 @@
 from fastapi import FastAPI, Depends, HTTPException, status, APIRouter
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 from typing import Optional
 import jwt
 from passlib.context import CryptContext
-from pydantic import BaseModel
+import pydantic
 import os
 from dotenv import load_dotenv
 
@@ -32,14 +31,11 @@ app.add_middleware(
 SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
-
- 
-
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 # Pydantic models
-class UserBase(BaseModel):
+class UserBase(pydantic.BaseModel):
     username: str
     email: str
 
@@ -53,11 +49,11 @@ class User(UserBase):
     class Config:
         from_attributes = True
 
-class Token(BaseModel):
+class Token(pydantic.BaseModel):
     access_token: str
     token_type: str
 
-class TokenData(BaseModel):
+class TokenData(pydantic.BaseModel):
     username: Optional[str] = None
 
 # Mock database (replace with actual database implementation)
